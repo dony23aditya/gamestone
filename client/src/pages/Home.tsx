@@ -61,6 +61,7 @@ type Product = {
   tag?: string;
   meta: string;
   icon: IconType;
+  image?: string;
   accent: string;
   badgeTone?: "amber" | "cyan" | "lime";
 };
@@ -76,6 +77,7 @@ const products: Product[] = [
     tag: "Hemat 11%",
     meta: "Proses ± 10 detik",
     icon: Sparkles,
+    image: "/media/mlbb.png",
     accent: "from-violet-500/30 via-blue-500/20 to-cyan-400/20",
     badgeTone: "amber",
   },
@@ -89,6 +91,7 @@ const products: Product[] = [
     tag: "Paling laris",
     meta: "Proses ± 8 detik",
     icon: Zap,
+    image: "/media/freefire.png",
     accent: "from-orange-500/30 via-rose-500/20 to-amber-300/20",
     badgeTone: "cyan",
   },
@@ -100,6 +103,7 @@ const products: Product[] = [
     price: 14500,
     meta: "Proses ± 12 detik",
     icon: Gamepad2,
+    image: "/media/pubg.jpg",
     accent: "from-sky-500/30 via-indigo-500/20 to-violet-400/20",
     badgeTone: "lime",
   },
@@ -111,6 +115,7 @@ const products: Product[] = [
     price: 14500,
     meta: "Proses ± 15 detik",
     icon: Sparkles,
+    image: "/media/genshin.jpg",
     accent: "from-pink-500/30 via-fuchsia-500/20 to-indigo-400/20",
     badgeTone: "cyan",
   },
@@ -122,6 +127,7 @@ const products: Product[] = [
     price: 15800,
     meta: "Cek nomor otomatis",
     icon: Smartphone,
+    image: "/media/operators.webp",
     accent: "from-red-500/30 via-orange-500/20 to-amber-300/20",
     badgeTone: "amber",
   },
@@ -135,6 +141,7 @@ const products: Product[] = [
     tag: "Promo",
     meta: "Masa aktif 30 hari",
     icon: Smartphone,
+    image: "/media/operators.webp",
     accent: "from-blue-500/30 via-cyan-500/20 to-teal-300/20",
     badgeTone: "cyan",
   },
@@ -146,6 +153,7 @@ const products: Product[] = [
     price: 32500,
     meta: "Masa aktif 28 hari",
     icon: Smartphone,
+    image: "/media/operators.webp",
     accent: "from-rose-500/30 via-pink-500/20 to-amber-300/20",
     badgeTone: "lime",
   },
@@ -374,7 +382,15 @@ function ProductCard({
       className="product-card group text-left"
     >
       <div className={`product-art bg-gradient-to-br ${product.accent}`}>
-        <Icon size={28} strokeWidth={1.7} />
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.subtitle}
+            className="product-image"
+          />
+        ) : (
+          <Icon size={28} strokeWidth={1.7} />
+        )}
         <span className="art-spark">✦</span>
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
@@ -704,6 +720,42 @@ function Storefront({
           </div>
         )}
       </section>
+
+      {!isCatalog && (
+        <section className="container pb-14">
+          <div className="provider-strip">
+            <div>
+              <p className="eyebrow">KATALOG & PROVIDER</p>
+              <h2 className="mt-2 font-display text-[24px] font-semibold tracking-[-0.04em] text-white">
+                Brand yang familiar, alur yang ringkas.
+              </h2>
+              <p className="mt-2 max-w-lg text-sm leading-6 text-slate-400">
+                Tampilan produk dibuat lebih visual supaya pelanggan cepat
+                mengenali game, operator, dan channel digital yang mereka pilih.
+              </p>
+            </div>
+            <div className="provider-visuals">
+              <div className="provider-visual-card">
+                <img
+                  src="/media/operators.webp"
+                  alt="Logo operator Indonesia"
+                />
+                <span>
+                  <b>Operator</b>
+                  <small>Telkomsel · XL · Indosat & lainnya</small>
+                </span>
+              </div>
+              <div className="provider-visual-card">
+                <img src="/media/digiflazz.png" alt="Logo supplier digital" />
+                <span>
+                  <b>Supplier API</b>
+                  <small>Channel produk digital</small>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {!isCatalog && (
         <section className="container pb-20">
