@@ -500,9 +500,9 @@ function Storefront({
             <div className="hero-copy">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="live-dot">
-                  <span /> PROVIDER ONLINE
+                  <span /> DEMO PREVIEW
                 </span>
-                <span className="hero-meta">UPDATE HARGA REAL-TIME</span>
+                <span className="hero-meta">DATA KATALOG DEMO</span>
               </div>
               <h1 className="mt-5 max-w-[680px] font-display text-[40px] font-semibold leading-[1.03] tracking-[-0.065em] text-white sm:text-[56px]">
                 Top up jalan.
@@ -529,16 +529,16 @@ function Storefront({
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400">
                 <span className="flex items-center gap-2">
-                  <BadgeCheck size={15} className="text-lime-300" /> Produk
-                  resmi & aman
+                  <BadgeCheck size={15} className="text-lime-300" /> Struktur
+                  produk siap diintegrasikan
                 </span>
                 <span className="flex items-center gap-2">
                   <Clock3 size={15} className="text-cyan-300" /> Proses 10–30
                   detik
                 </span>
                 <span className="flex items-center gap-2">
-                  <ShieldCheck size={15} className="text-amber-300" />{" "}
-                  Pembayaran terlindungi
+                  <ShieldCheck size={15} className="text-amber-300" /> Status
+                  transaksi transparan
                 </span>
               </div>
             </div>
@@ -987,32 +987,34 @@ function Checkout({
               </p>
             </div>
           </div>
-          {status !== "PENDING PAYMENT" && (
-            <div className="order-status-card mt-4">
-              <div className="flex items-center justify-between">
-                <p className="section-label !mb-0">STATUS ORDER</p>
-                <StatusPill status={status} />
-              </div>
-              <p className="mt-4 text-sm font-semibold text-white">
-                {status === "SUCCESS"
-                  ? "Pesanan berhasil dibuat"
-                  : "Pembayaran sedang diproses"}
-              </p>
-              <p className="mt-1 text-xs leading-5 text-slate-400">
-                {status === "SUCCESS"
-                  ? "Provider akan mengirim produk secara otomatis."
-                  : "Kami sedang mengonfirmasi pembayaran kamu."}
-              </p>
-              {status === "SUCCESS" && (
-                <button
-                  onClick={() => navigate("/invoice")}
-                  className="button-quiet mt-4 w-full justify-center"
-                >
-                  Lihat invoice <ArrowRight size={14} />
-                </button>
-              )}
+          <div className="order-status-card mt-4">
+            <div className="flex items-center justify-between">
+              <p className="section-label !mb-0">STATUS ORDER DEMO</p>
+              <StatusPill status={status} />
             </div>
-          )}
+            <p className="mt-4 text-sm font-semibold text-white">
+              {status === "SUCCESS"
+                ? "Pesanan berhasil dibuat"
+                : status === "PROCESSING"
+                  ? "Pembayaran sedang diproses"
+                  : "Menunggu pembayaran"}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              {status === "SUCCESS"
+                ? "Pada integrasi live, status supplier akan diperbarui otomatis."
+                : status === "PROCESSING"
+                  ? "Simulasi verifikasi sedang berjalan."
+                  : "Selesaikan pembayaran untuk mengaktifkan proses supplier."}
+            </p>
+            {status === "SUCCESS" && (
+              <button
+                onClick={() => navigate("/invoice")}
+                className="button-quiet mt-4 w-full justify-center"
+              >
+                Lihat invoice <ArrowRight size={14} />
+              </button>
+            )}
+          </div>
         </aside>
       </div>
     </main>
@@ -1360,7 +1362,7 @@ function Invoice({
           <span className="success-orbit">
             <CircleCheckBig size={28} />
           </span>
-          <p className="eyebrow mt-5">TRANSAKSI SELESAI</p>
+          <p className="eyebrow mt-5">RINGKASAN ORDER DEMO</p>
           <h1 className="mt-2 font-display text-[32px] font-semibold tracking-[-0.05em] text-white">
             Pesanan kamu diproses.
           </h1>
@@ -1393,9 +1395,7 @@ function Invoice({
                   User ID 123456789 · Server 1234
                 </p>
               </div>
-              <StatusPill
-                status={status === "PENDING PAYMENT" ? "PROCESSING" : status}
-              />
+              <StatusPill status={status} />
             </div>
             <div className="invoice-lines mt-7">
               <div>
@@ -1418,8 +1418,8 @@ function Invoice({
                   Pembayaran terlindungi
                 </p>
                 <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Status supplier akan diperbarui otomatis. Jika lebih dari 5
-                  menit belum selesai, gunakan tombol cek status.
+                  Pada integrasi live, status supplier akan diperbarui otomatis.
+                  Untuk preview ini, status tersimpan selama sesi berjalan.
                 </p>
               </div>
             </div>
@@ -1564,8 +1564,8 @@ function AdminDashboard({
                     "Admin")}
               </h1>
               <p className="mt-2 text-sm text-slate-400">
-                Pantau performa, transaksi, dan kesehatan provider dalam satu
-                layar.
+                Pantau performa, transaksi, dan kesiapan integrasi provider
+                dalam satu layar.
               </p>
             </div>
             <div className="flex gap-2">
