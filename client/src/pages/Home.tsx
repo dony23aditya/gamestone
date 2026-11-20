@@ -391,7 +391,6 @@ function ProductCard({
         ) : (
           <Icon size={28} strokeWidth={1.7} />
         )}
-        <span className="art-spark">✦</span>
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
         <div>

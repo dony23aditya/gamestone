@@ -592,13 +592,6 @@ button {
   border-radius: 50%;
   transform: rotate(-24deg);
 }
-.art-spark {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 16px;
-}
 .product-art-small {
   width: 48px;
   height: 48px;
@@ -1934,9 +1927,6 @@ footer {
   padding: 16px;
   mix-blend-mode: multiply;
   filter: drop-shadow(0 8px 12px rgba(35, 57, 80, 0.13));
-}
-.product-art .art-spark {
-  color: rgba(33, 54, 76, 0.44);
 }
 .product-arrow {
   border-color: #d9e5ec;
