@@ -1,0 +1,22 @@
+{
+  "routes": [
+    { "path": "/", "title": "Gamestone — Top Up Game & Pulsa" },
+    { "path": "/games", "title": "Top Up Game — Gamestone" },
+    { "path": "/pulsa", "title": "Pulsa — Gamestone" },
+    { "path": "/data", "title": "Paket Data — Gamestone" },
+    { "path": "/voucher", "title": "Voucher Digital — Gamestone" },
+    { "path": "/checkout", "title": "Checkout — Gamestone" },
+    { "path": "/invoice", "title": "Invoice — Gamestone" },
+    { "path": "/dashboard", "title": "Dashboard Pelanggan — Gamestone" },
+    { "path": "/history", "title": "Riwayat Transaksi — Gamestone" },
+    { "path": "/deposit", "title": "Deposit Saldo — Gamestone" },
+    { "path": "/profile", "title": "Profil — Gamestone" },
+    { "path": "/admin", "title": "Admin Dashboard — Gamestone" },
+    { "path": "/admin/products", "title": "Produk — Admin Gamestone" },
+    { "path": "/admin/orders", "title": "Transaksi — Admin Gamestone" },
+    { "path": "/admin/payments", "title": "Pembayaran — Admin Gamestone" },
+    { "path": "/admin/resellers", "title": "Reseller — Admin Gamestone" },
+    { "path": "/admin/reports", "title": "Laporan — Admin Gamestone" },
+    { "path": "/admin/settings", "title": "Pengaturan — Admin Gamestone" }
+  ]
+}
