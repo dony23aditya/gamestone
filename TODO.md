@@ -1,25 +1,34 @@
 # TODO Gamestone
 
-## Storefront pelanggan
-- [ ] Beranda menampilkan wordmark Gamestone, navigasi kategori Game/Pulsa/Data/Voucher, CTA login, hero dengan status provider, serta kategori utama.
-- [ ] Katalog menampilkan produk game, pulsa, paket data, dan voucher digital dengan harga, label populer/promo, pencarian, filter kategori, serta status ketersediaan.
-- [ ] Pelanggan dapat memilih produk dan melanjutkan ke checkout dari kartu produk.
+## Akses dan autentikasi
+- [ ] Saat pengguna masuk, aplikasi menampilkan pilihan role User atau Admin.
+- [ ] Role User menyediakan tombol masuk melalui OAuth yang dapat memakai akun Google serta form registrasi/login email dan password sebagai fallback.
+- [ ] Role Admin hanya membuka dashboard bila session memiliki role `admin`; akses user biasa ke route admin ditolak.
+- [ ] Session OAuth dan akun lokal memakai cookie HTTP-only yang aman untuk Preview; logout menghapus session dan mengembalikan pengguna ke storefront.
 
-## Checkout dan order lifecycle
-- [ ] Checkout menampilkan ringkasan produk, field identitas yang relevan, metode QRIS/VA/e-wallet/saldo, biaya admin, total, dan batas waktu pembayaran.
-- [ ] Setelah tindakan pembayaran, UI menampilkan nomor order, status `PENDING PAYMENT`/`PROCESSING`/`SUCCESS` secara eksplisit dan tidak mengklaim provider nyata telah menerima order.
-- [ ] State demo memiliki retry/cek status dan riwayat order yang dapat ditinjau.
+## Katalog dan gambar produk
+- [ ] Katalog membaca produk dari database dan tetap menampilkan kategori game, pulsa, paket data, dan voucher.
+- [ ] Produk memiliki nama, kategori, provider, nominal, harga jual, harga lama opsional, gambar, label promo, status aktif, dan metadata proses.
+- [ ] Logo game dari gambar lampiran pengguna dipakai sebagai aset produk yang relevan; aset disimpan lokal di `client/public/media/`.
+- [ ] Search, filter kategori, kartu produk, dan checkout memakai data produk yang sama, bukan array mock terpisah.
 
-## Dashboard pelanggan dan reseller
-- [ ] Dashboard pelanggan menampilkan saldo, shortcut deposit, ringkasan order, status order terakhir, dan aktivitas transaksi.
-- [ ] Area reseller menampilkan level, harga khusus, komisi, dan CTA daftar/upgrade tanpa mengekspos secret provider.
+## Top up dan order lifecycle
+- [ ] User yang sudah login dapat memilih produk, mengisi User ID/nomor tujuan dan Server ID bila relevan, memilih metode pembayaran, lalu membuat order melalui mutation backend.
+- [ ] Checkout menyimpan order dengan nomor unik, user, produk, total, biaya layanan, penerima, metode bayar, dan status.
+- [ ] Simulator fulfillment menjalankan status persisten `PENDING PAYMENT` → `PROCESSING` → `SUCCESS` tanpa mengklaim payment gateway atau supplier live.
+- [ ] Dashboard user menampilkan saldo, order terbaru, histori order aktual, status, dan invoice/order detail dari database.
+- [ ] Jika user belum login, checkout mengarahkan ke halaman akses dan melanjutkan setelah login.
 
-## Dashboard administrator
-- [ ] Admin menampilkan omzet, profit, transaksi sukses, saldo mengendap, grafik performa, tabel order terbaru, dan status supplier/payment gateway.
-- [ ] Admin memiliki navigasi untuk produk, transaksi, pembayaran, reseller, laporan, dan pengaturan sebagai surface operasional.
+## Dashboard admin dan CRUD produk
+- [ ] Admin dashboard menampilkan metrik dari database, order terbaru, dan ringkasan supplier/payment sebagai simulator yang diberi label.
+- [ ] Halaman Produk admin dapat list, search, create, edit, toggle aktif, dan delete produk dengan validasi role admin di server.
+- [ ] Form produk mendukung gambar dari aset lokal, kategori, provider, nominal, harga, label, metadata, dan accent.
+- [ ] Halaman Transaksi admin menampilkan order aktual dan memungkinkan update status simulator untuk pengujian operasional.
+- [ ] Semua mutation admin menolak user biasa dengan error `FORBIDDEN`.
 
 ## Quality dan platform
 - [ ] Seluruh route UI dideklarasikan di `public/manus-routes.json`.
-- [ ] UI responsive untuk desktop dan mobile, dengan typography Plus Jakarta Sans/Space Grotesk fallback dan palette midnight/cyan/amber.
-- [ ] TypeScript check dan production build berhasil.
-- [ ] Koneksi provider nyata, webhook signature, idempotency, retry supplier, ledger, dan migration domain dicatat sebagai tahap implementasi berikutnya, bukan disimulasikan sebagai transaksi live.
+- [ ] UI responsive untuk desktop dan mobile dengan gaya light marketplace Gamestone.
+- [ ] TypeScript check, test yang relevan, dan production build berhasil.
+- [ ] Migration database dijalankan untuk tabel user, product, dan order.
+- [ ] Integrasi payment gateway nyata, webhook signature, idempotency, retry supplier, ledger, dan kredensial supplier dicatat sebagai tahap live berikutnya dan tidak dipalsukan sebagai sudah aktif.

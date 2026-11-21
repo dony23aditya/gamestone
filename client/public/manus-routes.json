@@ -5,6 +5,7 @@
     { "path": "/pulsa", "title": "Pulsa — Gamestone" },
     { "path": "/data", "title": "Paket Data — Gamestone" },
     { "path": "/voucher", "title": "Voucher Digital — Gamestone" },
+    { "path": "/login", "title": "Masuk atau Registrasi — Gamestone" },
     { "path": "/checkout", "title": "Checkout — Gamestone" },
     { "path": "/invoice", "title": "Invoice — Gamestone" },
     { "path": "/dashboard", "title": "Dashboard Pelanggan — Gamestone" },
