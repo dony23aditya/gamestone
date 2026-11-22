@@ -34,8 +34,8 @@ Iterasi ini mengubah MVP menjadi aplikasi yang bisa diuji end-to-end: pengguna m
 - `client/public/media/` menyimpan gambar katalog dan provider yang dipakai oleh kartu produk serta provider rail.
 - `App.tsx` meneruskan seluruh route storefront ke shell yang sama agar navigasi tidak kehilangan konteks demo.
 - `/manus-routes.json` mendeklarasikan route pelanggan/admin untuk platform preview.
-- `server/routers.ts` menyediakan auth Google/OAuth, registrasi/login email, catalog query, order mutation, order history, dan admin-only product CRUD/order query.
-- `drizzle/schema.ts` menyimpan password hash akun lokal, produk, dan order. Session lokal memakai JWT cookie yang sama dengan OAuth dan tetap `SameSite=None; Secure` untuk Preview.
+- `server/routers.ts` menyediakan auth Google/OAuth, registrasi/login email, catalog query, order mutation prabayar/pascabayar, order history, wallet deposit/ledger, dan admin-only product CRUD/order/user/deposit query.
+- `drizzle/schema.ts` menyimpan password hash akun lokal, produk dengan harga modal, order, deposit, ledger saldo, dan status akun. Session lokal memakai JWT cookie yang sama dengan OAuth dan tetap `SameSite=None; Secure` untuk Preview.
 - Fulfillment simulator menjalankan alur persisten `PENDING PAYMENT` → `PROCESSING` → `SUCCESS` setelah checkout; copy UI menyatakan simulator dengan jelas sampai credential payment/supplier live tersedia.
 
 ## Struktur folder utama
@@ -54,7 +54,7 @@ Iterasi ini mengubah MVP menjadi aplikasi yang bisa diuji end-to-end: pengguna m
 5. Auth dan role gate User/Admin, termasuk Google OAuth dan fallback email/password.
 6. Catalog/order database, checkout mutation, dashboard history, dan simulator fulfillment.
 7. Admin product CRUD dan monitoring order.
-8. Tahap lanjutan: payment gateway, supplier API, webhook signature, retry/idempotency, dan settlement ledger.
+8. Tahap lanjutan: payment gateway, supplier API, webhook signature, retry/idempotency, refund/audit, KYC/security, dan fitur afiliasi.
 
 ## Referensi visual dan aset
 Referensi storefront yang diberikan pengguna adalah Lapakgaming Indonesia: https://www.lapakgaming.com/id-id. Pola yang diambil adalah header kategori ringkas, area produk populer dengan label promo, kartu produk berbasis gambar, serta pengelompokan voucher/game/operator.

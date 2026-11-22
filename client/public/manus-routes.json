@@ -9,6 +9,7 @@
     { "path": "/checkout", "title": "Checkout — Gamestone" },
     { "path": "/invoice", "title": "Invoice — Gamestone" },
     { "path": "/dashboard", "title": "Dashboard Pelanggan — Gamestone" },
+    { "path": "/transactions", "title": "Transaksi PPOB — Gamestone" },
     { "path": "/history", "title": "Riwayat Transaksi — Gamestone" },
     { "path": "/deposit", "title": "Deposit Saldo — Gamestone" },
     { "path": "/mutations", "title": "Mutasi Saldo — Gamestone" },
@@ -17,6 +18,7 @@
     { "path": "/admin/products", "title": "Produk — Admin Gamestone" },
     { "path": "/admin/orders", "title": "Transaksi — Admin Gamestone" },
     { "path": "/admin/deposits", "title": "Finance & Deposit — Admin Gamestone" },
-    { "path": "/admin/users", "title": "Manajemen User — Admin Gamestone" }
+    { "path": "/admin/users", "title": "Manajemen User — Admin Gamestone" },
+    { "path": "/admin/settings", "title": "Pengaturan Sistem — Admin Gamestone" }
   ]
 }

@@ -35,6 +35,7 @@ const productInput = z.object({
   subtitle: z.string().min(2).max(160),
   category: categorySchema,
   provider: z.string().min(2).max(120),
+  costPrice: z.number().int().nonnegative().default(0),
   price: z.number().int().positive(),
   oldPrice: z.number().int().positive().nullable().optional(),
   tag: z.string().max(80).nullable().optional(),
@@ -152,7 +153,7 @@ export const appRouter = router({
         if (!product || product.active !== 1) throw new Error("Produk tidak tersedia.");
         const serviceFee = 1500;
         const orderNumber = createOrderNumber();
-        const order = await db.createOrder({
+        const order = await db.createOrderWithBalance({
           orderNumber,
           userId: ctx.user.id,
           productId: product.id,
@@ -166,16 +167,7 @@ export const appRouter = router({
           totalAmount: product.price + serviceFee,
           status: "PENDING PAYMENT",
           note: "Simulator order. Payment gateway dan supplier live belum terhubung.",
-        });
-
-        if (input.paymentMethod === "SALDO") {
-          try {
-            await db.debitUserBalance({ userId: ctx.user.id, amount: order.totalAmount, referenceId: order.orderNumber, note: `Pembayaran order ${order.orderNumber}` });
-          } catch (error) {
-            await db.updateOrderStatus(order.orderNumber, "FAILED", error instanceof Error ? error.message : "Saldo tidak mencukupi.");
-            throw error;
-          }
-        }
+        }, input.paymentMethod === "SALDO");
 
         // Keep the preview operational without pretending that a real provider was called.
         setTimeout(() => {
@@ -185,6 +177,31 @@ export const appRouter = router({
           void db.updateOrderStatus(order.orderNumber, "SUCCESS", "Simulator fulfillment berhasil.");
         }, 1600);
 
+        return order;
+      }),
+
+    postpaid: protectedProcedure
+      .input(z.object({ service: z.enum(["PLN", "PDAM", "INTERNET"]), customerNumber: z.string().min(8).max(32), amount: z.number().int().positive(), paymentMethod: z.enum(["QRIS", "VA", "E-WALLET", "SALDO"]) }))
+      .mutation(async ({ input, ctx }) => {
+        const orderNumber = createOrderNumber();
+        const serviceFee = 1500;
+        const order = await db.createOrderWithBalance({
+          orderNumber,
+          userId: ctx.user.id,
+          productId: 0,
+          productTitle: `Tagihan ${input.service}`,
+          productSubtitle: "Pascabayar simulator",
+          recipient: input.customerNumber,
+          serverId: null,
+          paymentMethod: input.paymentMethod,
+          productAmount: input.amount,
+          serviceFee,
+          totalAmount: input.amount + serviceFee,
+          status: "PENDING PAYMENT",
+          note: "Simulator pascabayar. Cek tagihan berhasil; provider live belum terhubung.",
+        }, input.paymentMethod === "SALDO");
+        setTimeout(() => { void db.updateOrderStatus(orderNumber, "PROCESSING", "Simulator memproses pembayaran pascabayar."); }, 500);
+        setTimeout(() => { void db.updateOrderStatus(orderNumber, "SUCCESS", "Pembayaran pascabayar simulator berhasil."); }, 1600);
         return order;
       }),
   }),

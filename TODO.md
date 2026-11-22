@@ -32,3 +32,18 @@
 - [ ] TypeScript check, test yang relevan, dan production build berhasil.
 - [ ] Migration database dijalankan untuk tabel user, product, dan order.
 - [ ] Integrasi payment gateway nyata, webhook signature, idempotency, retry supplier, ledger, dan kredensial supplier dicatat sebagai tahap live berikutnya dan tidak dipalsukan sebagai sudah aktif.
+
+## Tahap PPOB dan finance yang sudah tersedia
+- [x] Dashboard User menampilkan saldo tersedia, tombol top up saldo, layanan cepat Pulsa/Data, PLN, E-Wallet, Tagihan, informasi operasional simulator, dan lima transaksi terakhir.
+- [x] Menu Transaksi menyediakan pembelian prabayar dengan deteksi operator berbasis prefix simulator serta pembayaran pascabayar setelah cek tagihan simulator berhasil.
+- [x] Deposit VA, QRIS, Transfer simulator, status deposit, mutasi kredit/debit, dan ledger saldo tersimpan di database.
+- [x] Checkout Saldo memakai transaksi database atomic: saldo kurang me-roll back order dan debit; saldo cukup membuat order serta ledger DEBIT.
+- [x] Admin dapat mengisi harga modal pada CRUD produk; dashboard menghitung omzet settled, profit kotor dari harga jual dikurangi harga modal, dan rasio sukses/gagal.
+- [x] Lifecycle status order dibatasi oleh state machine server agar transisi tidak sah ditolak.
+
+## Fitur lanjutan yang masih terbuka
+- [ ] Cetak struk PDF/Thermal dan custom harga jual per akun.
+- [ ] KYC, PIN transaksi, 2FA, API Key H2H, afiliasi, downline, markup, transfer saldo antar-user, dan klaim komisi.
+- [ ] Refund manual dengan ledger reversal, retry durable, audit activity log, dan log respons vendor.
+- [ ] Routing/fallback vendor, saldo supplier, laporan laba rugi global, banner/notifikasi, role & permission staf, serta konfigurasi credential provider.
+- [ ] Payment gateway dan supplier PPOB live hanya diaktifkan setelah credential resmi, endpoint, webhook signature, dan kontrak provider tersedia.

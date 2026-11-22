@@ -264,6 +264,35 @@ export async function createOrder(input: InsertOrder) {
   return result[0];
 }
 
+export async function createOrderWithBalance(input: InsertOrder, debitBalance: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.transaction(async tx => {
+    await tx.insert(orders).values(input);
+    if (debitBalance) {
+      const userRows = await tx.select().from(users).where(eq(users.id, input.userId)).limit(1);
+      const user = userRows[0];
+      if (!user || user.status !== "active") throw new Error("Akun tidak aktif.");
+      if (user.balance < input.totalAmount) throw new Error("Saldo tidak mencukupi.");
+      const after = user.balance - input.totalAmount;
+      await tx.update(users).set({ balance: after, updatedAt: new Date() }).where(eq(users.id, user.id));
+      await tx.insert(ledgerEntries).values({
+        userId: user.id,
+        direction: "DEBIT",
+        amount: input.totalAmount,
+        balanceBefore: user.balance,
+        balanceAfter: after,
+        reason: "ORDER",
+        referenceType: "order",
+        referenceId: input.orderNumber,
+        note: `Pembayaran order ${input.orderNumber}`,
+      });
+    }
+    const rows = await tx.select().from(orders).where(eq(orders.orderNumber, input.orderNumber)).limit(1);
+    return rows[0];
+  });
+}
+
 export async function getOrderByNumber(orderNumber: string) {
   const db = await getDb();
   if (!db) return undefined;
@@ -290,9 +319,20 @@ export async function updateOrderStatus(
 ) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
-  await db
-    .update(orders)
-    .set({ status, note: note ?? null, updatedAt: new Date() })
-    .where(eq(orders.orderNumber, orderNumber));
-  return getOrderByNumber(orderNumber);
+  return db.transaction(async tx => {
+    const rows = await tx.select().from(orders).where(eq(orders.orderNumber, orderNumber)).limit(1);
+    const order = rows[0];
+    if (!order) throw new Error("Order tidak ditemukan.");
+    const allowed: Record<(typeof orders.$inferSelect)["status"], (typeof orders.$inferSelect)["status"][]> = {
+      "PENDING PAYMENT": ["PENDING PAYMENT", "PROCESSING", "FAILED"],
+      PROCESSING: ["PROCESSING", "SUCCESS", "FAILED"],
+      SUCCESS: ["SUCCESS"],
+      FAILED: ["FAILED", "PROCESSING"],
+    };
+    if (!allowed[order.status].includes(status)) {
+      throw new Error(`Transisi status ${order.status} ke ${status} tidak diizinkan.`);
+    }
+    await tx.update(orders).set({ status, note: note ?? null, updatedAt: new Date() }).where(eq(orders.id, order.id));
+    return { ...order, status, note: note ?? null };
+  });
 }
