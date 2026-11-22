@@ -11,13 +11,12 @@
     { "path": "/dashboard", "title": "Dashboard Pelanggan — Gamestone" },
     { "path": "/history", "title": "Riwayat Transaksi — Gamestone" },
     { "path": "/deposit", "title": "Deposit Saldo — Gamestone" },
+    { "path": "/mutations", "title": "Mutasi Saldo — Gamestone" },
     { "path": "/profile", "title": "Profil — Gamestone" },
     { "path": "/admin", "title": "Admin Dashboard — Gamestone" },
     { "path": "/admin/products", "title": "Produk — Admin Gamestone" },
     { "path": "/admin/orders", "title": "Transaksi — Admin Gamestone" },
-    { "path": "/admin/payments", "title": "Pembayaran — Admin Gamestone" },
-    { "path": "/admin/resellers", "title": "Reseller — Admin Gamestone" },
-    { "path": "/admin/reports", "title": "Laporan — Admin Gamestone" },
-    { "path": "/admin/settings", "title": "Pengaturan — Admin Gamestone" }
+    { "path": "/admin/deposits", "title": "Finance & Deposit — Admin Gamestone" },
+    { "path": "/admin/users", "title": "Manajemen User — Admin Gamestone" }
   ]
 }

@@ -53,6 +53,10 @@ function createOrderNumber() {
   return `GS-${timestamp}-${random}`;
 }
 
+function createDepositNumber() {
+  return `DP-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+}
+
 export const appRouter = router({
   system: systemRouter,
 
@@ -93,7 +97,7 @@ export const appRouter = router({
       )
       .mutation(async ({ input, ctx }) => {
         const user = await db.getUserByEmail(input.email.trim().toLowerCase());
-        if (!user?.passwordHash || !(await verifyPassword(input.password, user.passwordHash))) {
+        if (!user?.passwordHash || user.status !== "active" || !(await verifyPassword(input.password, user.passwordHash))) {
           throw new Error("Email atau password tidak cocok.");
         }
         if (input.mode === "admin" && user.role !== "admin") {
@@ -147,8 +151,9 @@ export const appRouter = router({
         const product = await db.getProductById(input.productId);
         if (!product || product.active !== 1) throw new Error("Produk tidak tersedia.");
         const serviceFee = 1500;
+        const orderNumber = createOrderNumber();
         const order = await db.createOrder({
-          orderNumber: createOrderNumber(),
+          orderNumber,
           userId: ctx.user.id,
           productId: product.id,
           productTitle: product.title,
@@ -163,6 +168,15 @@ export const appRouter = router({
           note: "Simulator order. Payment gateway dan supplier live belum terhubung.",
         });
 
+        if (input.paymentMethod === "SALDO") {
+          try {
+            await db.debitUserBalance({ userId: ctx.user.id, amount: order.totalAmount, referenceId: order.orderNumber, note: `Pembayaran order ${order.orderNumber}` });
+          } catch (error) {
+            await db.updateOrderStatus(order.orderNumber, "FAILED", error instanceof Error ? error.message : "Saldo tidak mencukupi.");
+            throw error;
+          }
+        }
+
         // Keep the preview operational without pretending that a real provider was called.
         setTimeout(() => {
           void db.updateOrderStatus(order.orderNumber, "PROCESSING", "Simulator memproses order.");
@@ -173,6 +187,18 @@ export const appRouter = router({
 
         return order;
       }),
+  }),
+
+  finance: router({
+    deposits: router({
+      mine: protectedProcedure.query(({ ctx }) => db.listDepositsForUser(ctx.user.id)),
+      create: protectedProcedure.input(z.object({ method: z.enum(["VA", "QRIS", "TRANSFER"]), amount: z.number().int().min(10000).max(50000000) })).mutation(async ({ input, ctx }) => {
+        const deposit = await db.createDeposit({ userId: ctx.user.id, depositNumber: createDepositNumber(), method: input.method, amount: input.amount });
+        setTimeout(() => { void db.settleDeposit(deposit.depositNumber, "PAID", "Simulator deposit berhasil dikonfirmasi."); }, 1200);
+        return deposit;
+      }),
+    }),
+    ledger: protectedProcedure.query(({ ctx }) => db.listLedgerEntries(ctx.user.id)),
   }),
 
   admin: router({
@@ -211,6 +237,14 @@ export const appRouter = router({
       updateStatus: adminProcedure
         .input(z.object({ orderNumber: z.string().min(6).max(32), status: statusSchema }))
         .mutation(({ input }) => db.updateOrderStatus(input.orderNumber, input.status)),
+    }),
+    deposits: router({
+      list: adminProcedure.query(() => db.listAllDeposits()),
+      updateStatus: adminProcedure.input(z.object({ depositNumber: z.string().min(6).max(32), status: z.enum(["PAID", "FAILED"]) })).mutation(({ input }) => db.settleDeposit(input.depositNumber, input.status, `Status deposit diperbarui admin menjadi ${input.status}.`)),
+    }),
+    users: router({
+      list: adminProcedure.query(() => db.listUsers()),
+      update: adminProcedure.input(z.object({ id: z.number().int().positive(), role: z.enum(["user", "admin"]).optional(), status: z.enum(["active", "suspended"]).optional() })).mutation(({ input }) => db.updateUserAccount(input.id, { role: input.role, status: input.status })),
     }),
   }),
 });

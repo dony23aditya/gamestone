@@ -24,6 +24,7 @@ export const users = mysqlTable(
     passwordHash: varchar("passwordHash", { length: 255 }),
     loginMethod: varchar("loginMethod", { length: 64 }),
     role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+    status: mysqlEnum("status", ["active", "suspended"]).default("active").notNull(),
     balance: int("balance").default(0).notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -44,6 +45,7 @@ export const products = mysqlTable(
     subtitle: varchar("subtitle", { length: 160 }).notNull(),
     category: mysqlEnum("category", ["game", "pulsa", "data", "voucher"]).notNull(),
     provider: varchar("provider", { length: 120 }).notNull(),
+    costPrice: int("costPrice").default(0).notNull(),
     price: int("price").notNull(),
     oldPrice: int("oldPrice"),
     tag: varchar("tag", { length: 80 }),
@@ -98,3 +100,48 @@ export const orders = mysqlTable(
 
 export type Order = typeof orders.$inferSelect;
 export type InsertOrder = typeof orders.$inferInsert;
+
+export const deposits = mysqlTable(
+  "deposits",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    depositNumber: varchar("depositNumber", { length: 32 }).notNull(),
+    userId: int("userId").notNull(),
+    method: mysqlEnum("method", ["VA", "QRIS", "TRANSFER"]).notNull(),
+    amount: int("amount").notNull(),
+    status: mysqlEnum("status", ["PENDING", "PAID", "FAILED", "CANCELLED"]).default("PENDING").notNull(),
+    reference: varchar("reference", { length: 160 }),
+    note: text("note"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [
+    uniqueIndex("deposits_number_unique").on(table.depositNumber),
+    index("deposits_user_created_idx").on(table.userId, table.createdAt),
+    index("deposits_status_idx").on(table.status),
+  ],
+);
+
+export type Deposit = typeof deposits.$inferSelect;
+export type InsertDeposit = typeof deposits.$inferInsert;
+
+export const ledgerEntries = mysqlTable(
+  "ledgerEntries",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull(),
+    direction: mysqlEnum("direction", ["CREDIT", "DEBIT"]).notNull(),
+    amount: int("amount").notNull(),
+    balanceBefore: int("balanceBefore").notNull(),
+    balanceAfter: int("balanceAfter").notNull(),
+    reason: varchar("reason", { length: 80 }).notNull(),
+    referenceType: varchar("referenceType", { length: 40 }),
+    referenceId: varchar("referenceId", { length: 80 }),
+    note: text("note"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [index("ledger_user_created_idx").on(table.userId, table.createdAt)],
+);
+
+export type LedgerEntry = typeof ledgerEntries.$inferSelect;
+export type InsertLedgerEntry = typeof ledgerEntries.$inferInsert;

@@ -5,6 +5,8 @@ import {
   InsertOrder,
   InsertProduct,
   InsertUser,
+  deposits,
+  ledgerEntries,
   orders,
   products,
   users,
@@ -114,6 +116,7 @@ export async function createLocalUser(input: {
     passwordHash: input.passwordHash,
     loginMethod: "email",
     role: "user",
+    status: "active",
     balance: 0,
     lastSignedIn: new Date(),
   });
@@ -150,6 +153,82 @@ export async function ensureSeedProducts() {
   const existingSlugs = new Set(existing.map(product => product.slug));
   const missing = DEFAULT_PRODUCTS.filter(product => !existingSlugs.has(product.slug));
   if (missing.length > 0) await db.insert(products).values(missing);
+}
+
+export async function listLedgerEntries(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(ledgerEntries).where(eq(ledgerEntries.userId, userId)).orderBy(desc(ledgerEntries.createdAt));
+}
+
+export async function listDepositsForUser(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(deposits).where(eq(deposits.userId, userId)).orderBy(desc(deposits.createdAt));
+}
+
+export async function listAllDeposits() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(deposits).orderBy(desc(deposits.createdAt));
+}
+
+export async function createDeposit(input: { userId: number; depositNumber: string; method: "VA" | "QRIS" | "TRANSFER"; amount: number }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(deposits).values({ ...input, status: "PENDING", note: "Simulator deposit. Payment gateway live belum terhubung." });
+  const rows = await db.select().from(deposits).where(eq(deposits.depositNumber, input.depositNumber)).limit(1);
+  return rows[0];
+}
+
+export async function settleDeposit(depositNumber: string, status: "PAID" | "FAILED", note: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.transaction(async tx => {
+    const rows = await tx.select().from(deposits).where(eq(deposits.depositNumber, depositNumber)).limit(1);
+    const deposit = rows[0];
+    if (!deposit || deposit.status !== "PENDING") return deposit;
+    if (status === "FAILED") {
+      await tx.update(deposits).set({ status, note, updatedAt: new Date() }).where(eq(deposits.id, deposit.id));
+      return { ...deposit, status, note };
+    }
+    const userRows = await tx.select().from(users).where(eq(users.id, deposit.userId)).limit(1);
+    const user = userRows[0];
+    if (!user) throw new Error("User deposit tidak ditemukan");
+    const after = user.balance + deposit.amount;
+    await tx.update(users).set({ balance: after, updatedAt: new Date() }).where(eq(users.id, user.id));
+    await tx.insert(ledgerEntries).values({ userId: user.id, direction: "CREDIT", amount: deposit.amount, balanceBefore: user.balance, balanceAfter: after, reason: "DEPOSIT", referenceType: "deposit", referenceId: deposit.depositNumber, note });
+    await tx.update(deposits).set({ status, note, updatedAt: new Date() }).where(eq(deposits.id, deposit.id));
+    return { ...deposit, status, note };
+  });
+}
+
+export async function debitUserBalance(input: { userId: number; amount: number; referenceId: string; note: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.transaction(async tx => {
+    const rows = await tx.select().from(users).where(eq(users.id, input.userId)).limit(1);
+    const user = rows[0];
+    if (!user || user.status !== "active") throw new Error("Akun tidak aktif.");
+    if (user.balance < input.amount) throw new Error("Saldo tidak mencukupi.");
+    const after = user.balance - input.amount;
+    await tx.update(users).set({ balance: after, updatedAt: new Date() }).where(eq(users.id, user.id));
+    await tx.insert(ledgerEntries).values({ userId: user.id, direction: "DEBIT", amount: input.amount, balanceBefore: user.balance, balanceAfter: after, reason: "ORDER", referenceType: "order", referenceId: input.referenceId, note: input.note });
+    return after;
+  });
+}
+
+export async function listUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select({ id: users.id, name: users.name, email: users.email, role: users.role, status: users.status, balance: users.balance, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt));
+}
+
+export async function updateUserAccount(id: number, input: { role?: "user" | "admin"; status?: "active" | "suspended" }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(users).set({ ...input, updatedAt: new Date() }).where(eq(users.id, id));
+  return getUserById(id);
 }
 
 export async function createProduct(input: InsertProduct) {

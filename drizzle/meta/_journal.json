@@ -15,6 +15,13 @@
       "when": 1795295747475,
       "tag": "0001_redundant_black_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795369514581,
+      "tag": "0002_romantic_mister_sinister",
+      "breakpoints": true
     }
   ]
 }
