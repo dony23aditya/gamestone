@@ -150,12 +150,11 @@ function initials(name: string | null | undefined) {
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5 select-none">
-      <div className="brand-mark"><span /></div>
-      {!compact && (
-        <span className="font-display text-[19px] font-bold tracking-[-0.04em] text-white">
-          GAME<span className="text-brand">STONE</span>
-        </span>
-      )}
+      <img
+        src="/branding/gamestone-logo-transparent.png"
+        alt="GameStone"
+        className={compact ? "brand-logo brand-logo-compact" : "brand-logo"}
+      />
     </div>
   );
 }
