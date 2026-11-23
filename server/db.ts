@@ -103,6 +103,7 @@ export async function createLocalUser(input: {
   name: string;
   email: string;
   passwordHash: string;
+  accountType?: "customer" | "agent";
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
@@ -116,6 +117,7 @@ export async function createLocalUser(input: {
     passwordHash: input.passwordHash,
     loginMethod: "email",
     role: "user",
+    accountType: input.accountType ?? "customer",
     status: "active",
     balance: 0,
     lastSignedIn: new Date(),
@@ -221,10 +223,10 @@ export async function debitUserBalance(input: { userId: number; amount: number; 
 export async function listUsers() {
   const db = await getDb();
   if (!db) return [];
-  return db.select({ id: users.id, name: users.name, email: users.email, role: users.role, status: users.status, balance: users.balance, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt));
+  return db.select({ id: users.id, name: users.name, email: users.email, role: users.role, accountType: users.accountType, status: users.status, balance: users.balance, createdAt: users.createdAt }).from(users).orderBy(desc(users.createdAt));
 }
 
-export async function updateUserAccount(id: number, input: { role?: "user" | "admin"; status?: "active" | "suspended" }) {
+export async function updateUserAccount(id: number, input: { role?: "user" | "admin"; accountType?: "customer" | "agent"; status?: "active" | "suspended" }) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   await db.update(users).set({ ...input, updatedAt: new Date() }).where(eq(users.id, id));

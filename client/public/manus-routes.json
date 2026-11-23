@@ -14,6 +14,7 @@
     { "path": "/deposit", "title": "Deposit Saldo — Gamestone" },
     { "path": "/mutations", "title": "Mutasi Saldo — Gamestone" },
     { "path": "/profile", "title": "Profil — Gamestone" },
+    { "path": "/agent", "title": "Dashboard Agen/Loket — Gamestone" },
     { "path": "/admin", "title": "Admin Dashboard — Gamestone" },
     { "path": "/admin/products", "title": "Produk — Admin Gamestone" },
     { "path": "/admin/orders", "title": "Transaksi — Admin Gamestone" },

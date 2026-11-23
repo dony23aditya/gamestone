@@ -24,6 +24,7 @@ export const users = mysqlTable(
     passwordHash: varchar("passwordHash", { length: 255 }),
     loginMethod: varchar("loginMethod", { length: 64 }),
     role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+    accountType: mysqlEnum("accountType", ["customer", "agent"]).default("customer").notNull(),
     status: mysqlEnum("status", ["active", "suspended"]).default("active").notNull(),
     balance: int("balance").default(0).notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),

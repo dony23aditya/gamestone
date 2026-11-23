@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `accountType` enum('customer','agent') DEFAULT 'customer' NOT NULL;

@@ -29,12 +29,12 @@ Iterasi ini mengubah MVP menjadi aplikasi yang bisa diuji end-to-end: pengguna m
 
 ## Implementasi
 - Frontend React + TypeScript + Tailwind, memakai Wouter untuk route state.
-- `Home.tsx` menjadi shell aplikasi yang merender storefront, katalog database, checkout, dashboard pelanggan, login/registrasi, dan dashboard admin.
+- `Home.tsx` menjadi shell aplikasi yang merender storefront, katalog database, checkout, login/registrasi single-login, dashboard pelanggan, dashboard agen/loket, dan dashboard admin.
 - `index.css` memuat token light marketplace, font fallback, surface, grid overlay, responsive breakpoints, dan utilitas khusus dashboard.
 - `client/public/media/` menyimpan gambar katalog dan provider yang dipakai oleh kartu produk serta provider rail.
 - `App.tsx` meneruskan seluruh route storefront ke shell yang sama agar navigasi tidak kehilangan konteks demo.
 - `/manus-routes.json` mendeklarasikan route pelanggan/admin untuk platform preview.
-- `server/routers.ts` menyediakan auth Google/OAuth, registrasi/login email, catalog query, order mutation prabayar/pascabayar, order history, wallet deposit/ledger, dan admin-only product CRUD/order/user/deposit query.
+- `server/routers.ts` menyediakan auth Google/OAuth, registrasi/login email dengan `accountType` customer/agent, catalog query, order mutation prabayar/pascabayar, order history, wallet deposit/ledger, dan admin-only product CRUD/order/user/deposit query.
 - `drizzle/schema.ts` menyimpan password hash akun lokal, produk dengan harga modal, order, deposit, ledger saldo, dan status akun. Session lokal memakai JWT cookie yang sama dengan OAuth dan tetap `SameSite=None; Secure` untuk Preview.
 - Fulfillment simulator menjalankan alur persisten `PENDING PAYMENT` → `PROCESSING` → `SUCCESS` setelah checkout; copy UI menyatakan simulator dengan jelas sampai credential payment/supplier live tersedia.
 
@@ -51,7 +51,7 @@ Iterasi ini mengubah MVP menjadi aplikasi yang bisa diuji end-to-end: pengguna m
 2. Checkout dan simulasi status order yang dapat ditinjau.
 3. Dashboard pelanggan dan admin.
 4. Typecheck/build, route manifest, dan preview runtime.
-5. Auth dan role gate User/Admin, termasuk Google OAuth dan fallback email/password.
+5. Auth dan role gate User/Admin, termasuk Google OAuth, fallback email/password, single-login auto-routing, serta dashboard customer/agen/admin.
 6. Catalog/order database, checkout mutation, dashboard history, dan simulator fulfillment.
 7. Admin product CRUD dan monitoring order.
 8. Tahap lanjutan: payment gateway, supplier API, webhook signature, retry/idempotency, refund/audit, KYC/security, dan fitur afiliasi.

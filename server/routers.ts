@@ -70,6 +70,7 @@ export const appRouter = router({
           name: z.string().min(2).max(100),
           email: z.string().email().max(320),
           password: z.string().min(8).max(128),
+          accountType: z.enum(["customer", "agent"]).default("customer"),
         }),
       )
       .mutation(async ({ input, ctx }) => {
@@ -82,6 +83,7 @@ export const appRouter = router({
           name: input.name,
           email,
           passwordHash: await hashPassword(input.password),
+          accountType: input.accountType,
         });
         if (!user) throw new Error("Akun gagal dibuat.");
         await setSessionCookie(ctx, user.openId, user.name ?? input.name);
@@ -93,7 +95,7 @@ export const appRouter = router({
         z.object({
           email: z.string().email().max(320),
           password: z.string().min(1).max(128),
-          mode: z.enum(["user", "admin"]),
+          mode: z.enum(["user", "admin"]).optional(),
         }),
       )
       .mutation(async ({ input, ctx }) => {
@@ -261,7 +263,7 @@ export const appRouter = router({
     }),
     users: router({
       list: adminProcedure.query(() => db.listUsers()),
-      update: adminProcedure.input(z.object({ id: z.number().int().positive(), role: z.enum(["user", "admin"]).optional(), status: z.enum(["active", "suspended"]).optional() })).mutation(({ input }) => db.updateUserAccount(input.id, { role: input.role, status: input.status })),
+      update: adminProcedure.input(z.object({ id: z.number().int().positive(), role: z.enum(["user", "admin"]).optional(), accountType: z.enum(["customer", "agent"]).optional(), status: z.enum(["active", "suspended"]).optional() })).mutation(({ input }) => db.updateUserAccount(input.id, { role: input.role, accountType: input.accountType, status: input.status })),
     }),
   }),
 });

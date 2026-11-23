@@ -1,9 +1,10 @@
 # TODO Gamestone
 
 ## Akses dan autentikasi
-- [ ] Saat pengguna masuk, aplikasi menampilkan pilihan role User atau Admin.
+- [x] Single login otomatis mengarahkan admin ke console, pelanggan ke dashboard pelanggan, dan agen ke dashboard agen/loket.
 - [ ] Role User menyediakan tombol masuk melalui OAuth yang dapat memakai akun Google serta form registrasi/login email dan password sebagai fallback.
-- [ ] Role Admin hanya membuka dashboard bila session memiliki role `admin`; akses user biasa ke route admin ditolak.
+- [x] Role Admin hanya membuka dashboard bila session memiliki role `admin`; akses user biasa ke route admin ditolak.
+- [x] Akun user menyimpan `accountType` `customer` atau `agent`; admin dapat mengubah tipe akun dari Manajemen User.
 - [ ] Session OAuth dan akun lokal memakai cookie HTTP-only yang aman untuk Preview; logout menghapus session dan mengembalikan pengguna ke storefront.
 
 ## Katalog dan gambar produk
@@ -40,6 +41,7 @@
 - [x] Checkout Saldo memakai transaksi database atomic: saldo kurang me-roll back order dan debit; saldo cukup membuat order serta ledger DEBIT.
 - [x] Admin dapat mengisi harga modal pada CRUD produk; dashboard menghitung omzet settled, profit kotor dari harga jual dikurangi harga modal, dan rasio sukses/gagal.
 - [x] Lifecycle status order dibatasi oleh state machine server agar transisi tidak sah ditolak.
+- [x] Dashboard agen/loket terpisah menyediakan saldo, transaksi PPOB, deposit, mutasi, laporan, profil mode pelanggan, dan area downline berlabel simulator.
 
 ## Fitur lanjutan yang masih terbuka
 - [ ] Cetak struk PDF/Thermal dan custom harga jual per akun.
