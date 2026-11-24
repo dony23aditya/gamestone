@@ -42,6 +42,7 @@
 - [x] Admin dapat mengisi harga modal pada CRUD produk; dashboard menghitung omzet settled, profit kotor dari harga jual dikurangi harga modal, dan rasio sukses/gagal.
 - [x] Admin dapat mengelola master produk melalui CRUD database, termasuk slug, kategori, provider, gambar, harga modal, harga jual, promo, metadata, dan status aktif.
 - [x] Admin dapat mengelola konten website melalui database: banner hero, alt text, pengumuman, deskripsi katalog, dan catatan provider.
+- [x] Admin dapat menghapus user tanpa histori finansial; akun admin, akun sendiri, dan user yang memiliki order/deposit/ledger dilindungi dan diarahkan untuk suspend.
 - [x] Lifecycle status order dibatasi oleh state machine server agar transisi tidak sah ditolak.
 - [x] Dashboard agen/loket terpisah menyediakan saldo, transaksi PPOB, deposit, mutasi, laporan, profil mode pelanggan, dan area downline berlabel simulator.
 

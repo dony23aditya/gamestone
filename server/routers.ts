@@ -270,6 +270,7 @@ export const appRouter = router({
     users: router({
       list: adminProcedure.query(() => db.listUsers()),
       update: adminProcedure.input(z.object({ id: z.number().int().positive(), role: z.enum(["user", "admin"]).optional(), accountType: z.enum(["customer", "agent"]).optional(), status: z.enum(["active", "suspended"]).optional() })).mutation(({ input }) => db.updateUserAccount(input.id, { role: input.role, accountType: input.accountType, status: input.status })),
+      remove: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input, ctx }) => db.deleteUserAccount(input.id, ctx.user.id)),
     }),
   }),
 });

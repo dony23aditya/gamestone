@@ -266,6 +266,25 @@ export async function updateUserAccount(id: number, input: { role?: "user" | "ad
   return getUserById(id);
 }
 
+export async function deleteUserAccount(id: number, currentUserId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  if (id === currentUserId) throw new Error("Akun admin yang sedang digunakan tidak dapat dihapus.");
+  const user = await getUserById(id);
+  if (!user) throw new Error("User tidak ditemukan.");
+  if (user.role === "admin") throw new Error("Akun admin tidak dapat dihapus. Turunkan role atau suspend akun tersebut.");
+  const [userOrders, userDeposits, userLedger] = await Promise.all([
+    db.select({ id: orders.id }).from(orders).where(eq(orders.userId, id)).limit(1),
+    db.select({ id: deposits.id }).from(deposits).where(eq(deposits.userId, id)).limit(1),
+    db.select({ id: ledgerEntries.id }).from(ledgerEntries).where(eq(ledgerEntries.userId, id)).limit(1),
+  ]);
+  if (userOrders.length || userDeposits.length || userLedger.length) {
+    throw new Error("User memiliki histori transaksi atau saldo. Gunakan Suspend agar audit tetap utuh.");
+  }
+  await db.delete(users).where(eq(users.id, id));
+  return { success: true } as const;
+}
+
 export async function createProduct(input: InsertProduct) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
