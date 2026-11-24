@@ -186,7 +186,7 @@ function Header({
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const isAdmin = location.startsWith("/admin");
+  const isAdmin = location.startsWith("/admin") || user?.role === "admin";
   const isAgent = user?.accountType === "agent" && user.role === "user";
   const navItems = isAdmin
     ? [
@@ -559,6 +559,7 @@ export default function Home() {
   const onAuthSuccess = async (signedInUser: AuthUser) => { await refresh(); const pending = localStorage.getItem("gamestone-pending-product"); localStorage.removeItem("gamestone-pending-role"); if (signedInUser.role === "admin") navigate("/admin"); else if (pending) { const product = products.find(item => item.id === Number(pending)); if (product) setSelectedProduct(product); localStorage.removeItem("gamestone-pending-product"); navigate(product ? "/checkout" : signedInUser.accountType === "agent" ? "/agent" : "/dashboard"); } else navigate(signedInUser.accountType === "agent" ? "/agent" : "/dashboard"); };
   useEffect(() => { const pendingId = localStorage.getItem("gamestone-pending-product"); if (user && pendingId && !selectedProduct) { const product = products.find(item => item.id === Number(pendingId)); if (product && (location === "/" || location === "/login")) { setSelectedProduct(product); localStorage.removeItem("gamestone-pending-product"); navigate("/checkout"); } } }, [user, products, location]);
   useEffect(() => { if (location.startsWith("/admin") && user && user.role !== "admin") setToastMessage("Akses admin membutuhkan akun dengan role admin."); }, [location, user]);
+  useEffect(() => { if (!user || location === "/login") return; if (user.role === "admin" && location === "/dashboard") navigate("/admin"); else if (user.role === "user" && user.accountType === "agent" && location === "/dashboard") navigate("/agent"); }, [location, user]);
   const isAdminRoute = location.startsWith("/admin");
   const isAgentRoute = location.startsWith("/agent");
   const isDashboard = ["/dashboard", "/transactions", "/history", "/deposit", "/mutations", "/profile"].includes(location);
@@ -571,7 +572,7 @@ export default function Home() {
   else if (isAgentRoute) content = <AgentDashboard user={user as AuthUser} location={location} navigate={navigate} />;
   else if (location === "/checkout") content = user ? <Checkout product={selectedProduct} user={user} navigate={navigate} toast={toast} onCreated={order => { localStorage.setItem("gamestone-last-order", order.orderNumber); setLastOrderNumber(order.orderNumber); }} /> : <AccessPage initialMode="user" toast={toast} onSuccess={onAuthSuccess} onBack={() => navigate("/games")} />;
   else if (location === "/invoice") content = <Invoice orderNumber={lastOrderNumber} navigate={navigate} />;
-  else if (isDashboard) content = user ? (user.accountType === "agent" ? <AgentDashboard user={user} location={location} navigate={navigate} /> : <CustomerDashboard user={user} location={location} navigate={navigate} />) : <AccessPage initialMode="user" toast={toast} onSuccess={onAuthSuccess} onBack={() => navigate("/")} />;
+  else if (isDashboard) content = user ? (user.role === "admin" ? <AdminDashboard location="/admin" navigate={navigate} toast={toast} /> : user.accountType === "agent" ? <AgentDashboard user={user} location={location} navigate={navigate} /> : <CustomerDashboard user={user} location={location} navigate={navigate} />) : <AccessPage initialMode="user" toast={toast} onSuccess={onAuthSuccess} onBack={() => navigate("/")} />;
   else content = <Storefront location={location} products={products} loading={productsQuery.isLoading} query={query} setQuery={setQuery} onSelect={selectProduct} navigate={navigate} />;
   return <div className="min-h-screen bg-[#07101f] text-slate-100"><div className="site-grid" /><Header location={location} navigate={navigate} user={user} onLogin={onLogin} onLogout={() => void handleLogout()} />{content}<footer className="border-t border-white/[0.07] bg-[#050b15]/75"><div className="container flex flex-col justify-between gap-5 py-8 text-xs text-slate-500 sm:flex-row sm:items-center"><div className="flex items-center gap-3"><Logo compact /><span>Top up digital, tersimpan rapi.</span></div><div className="flex flex-wrap gap-5"><button onClick={() => navigate(user?.role === "admin" ? "/admin" : "/login")} className="hover:text-slate-300">{user?.role === "admin" ? "Admin console" : "Masuk / Registrasi"}</button><span>© 2026 Gamestone</span></div></div></footer>{toastMessage && <div className="toast-message"><CircleCheckBig size={17} className="text-lime-300" /><span>{toastMessage}</span><button onClick={() => setToastMessage("")}><X size={15} /></button></div>}</div>;
 }
