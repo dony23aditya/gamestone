@@ -40,6 +40,8 @@
 - [x] Deposit VA, QRIS, Transfer simulator, status deposit, mutasi kredit/debit, dan ledger saldo tersimpan di database.
 - [x] Checkout Saldo memakai transaksi database atomic: saldo kurang me-roll back order dan debit; saldo cukup membuat order serta ledger DEBIT.
 - [x] Admin dapat mengisi harga modal pada CRUD produk; dashboard menghitung omzet settled, profit kotor dari harga jual dikurangi harga modal, dan rasio sukses/gagal.
+- [x] Admin dapat mengelola master produk melalui CRUD database, termasuk slug, kategori, provider, gambar, harga modal, harga jual, promo, metadata, dan status aktif.
+- [x] Admin dapat mengelola konten website melalui database: banner hero, alt text, pengumuman, deskripsi katalog, dan catatan provider.
 - [x] Lifecycle status order dibatasi oleh state machine server agar transisi tidak sah ditolak.
 - [x] Dashboard agen/loket terpisah menyediakan saldo, transaksi PPOB, deposit, mutasi, laporan, profil mode pelanggan, dan area downline berlabel simulator.
 

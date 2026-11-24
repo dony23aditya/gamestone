@@ -130,6 +130,8 @@ export const appRouter = router({
       }),
   }),
 
+  content: publicProcedure.query(() => db.listSiteContent()),
+
   orders: router({
     mine: protectedProcedure.query(({ ctx }) => db.listOrdersForUser(ctx.user.id)),
 
@@ -221,6 +223,10 @@ export const appRouter = router({
   }),
 
   admin: router({
+    content: router({
+      list: adminProcedure.query(() => db.listSiteContent()),
+      update: adminProcedure.input(z.object({ contentKey: z.string().min(2).max(80), value: z.string().max(10000) })).mutation(({ input }) => db.upsertSiteContent(input.contentKey, input.value)),
+    }),
     products: router({
       list: adminProcedure.query(async () => {
         await db.ensureSeedProducts();

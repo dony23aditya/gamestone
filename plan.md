@@ -34,8 +34,8 @@ Iterasi ini mengubah MVP menjadi aplikasi yang bisa diuji end-to-end: pengguna m
 - `client/public/media/` menyimpan gambar katalog dan provider yang dipakai oleh kartu produk serta provider rail.
 - `App.tsx` meneruskan seluruh route storefront ke shell yang sama agar navigasi tidak kehilangan konteks demo.
 - `/manus-routes.json` mendeklarasikan route pelanggan/admin untuk platform preview.
-- `server/routers.ts` menyediakan auth Google/OAuth, registrasi/login email dengan `accountType` customer/agent, catalog query, order mutation prabayar/pascabayar, order history, wallet deposit/ledger, dan admin-only product CRUD/order/user/deposit query.
-- `drizzle/schema.ts` menyimpan password hash akun lokal, produk dengan harga modal, order, deposit, ledger saldo, dan status akun. Session lokal memakai JWT cookie yang sama dengan OAuth dan tetap `SameSite=None; Secure` untuk Preview.
+- `server/routers.ts` menyediakan auth Google/OAuth, registrasi/login email dengan `accountType` customer/agent, catalog query, public site content, order mutation prabayar/pascabayar, order history, wallet deposit/ledger, dan admin-only content/product/order/user/deposit query.
+- `drizzle/schema.ts` menyimpan password hash akun lokal, produk dengan harga modal, konten website key/value, order, deposit, ledger saldo, dan status akun. Session lokal memakai JWT cookie yang sama dengan OAuth dan tetap `SameSite=None; Secure` untuk Preview.
 - Fulfillment simulator menjalankan alur persisten `PENDING PAYMENT` → `PROCESSING` → `SUCCESS` setelah checkout; copy UI menyatakan simulator dengan jelas sampai credential payment/supplier live tersedia.
 
 ## Struktur folder utama

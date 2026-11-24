@@ -9,6 +9,7 @@ import {
   ledgerEntries,
   orders,
   products,
+  siteContent,
   users,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -155,6 +156,38 @@ export async function ensureSeedProducts() {
   const existingSlugs = new Set(existing.map(product => product.slug));
   const missing = DEFAULT_PRODUCTS.filter(product => !existingSlugs.has(product.slug));
   if (missing.length > 0) await db.insert(products).values(missing);
+}
+
+const DEFAULT_SITE_CONTENT = [
+  { contentKey: "heroBanner", value: "/media/SpandukTopUpGameDinamis.png" },
+  { contentKey: "heroBannerAlt", value: "GameStone Top Up Game Favoritmu" },
+  { contentKey: "announcement", value: "Sistem aktif · Katalog database · Fulfillment simulator" },
+  { contentKey: "catalogIntro", value: "Harga dan gambar produk dibaca dari katalog admin." },
+  { contentKey: "providerNote", value: "Logo game pada katalog memakai aset produk yang dikelola admin. Provider ditampilkan sebagai referensi katalog." },
+];
+
+export async function ensureSiteContent() {
+  const db = await getDb();
+  if (!db) return;
+  const existing = await db.select({ contentKey: siteContent.contentKey }).from(siteContent);
+  const existingKeys = new Set(existing.map(item => item.contentKey));
+  const missing = DEFAULT_SITE_CONTENT.filter(item => !existingKeys.has(item.contentKey));
+  if (missing.length > 0) await db.insert(siteContent).values(missing);
+}
+
+export async function listSiteContent() {
+  const db = await getDb();
+  if (!db) return [];
+  await ensureSiteContent();
+  return db.select().from(siteContent).orderBy(siteContent.contentKey);
+}
+
+export async function upsertSiteContent(contentKey: string, value: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(siteContent).values({ contentKey, value }).onDuplicateKeyUpdate({ set: { value, updatedAt: new Date() } });
+  const rows = await db.select().from(siteContent).where(eq(siteContent.contentKey, contentKey)).limit(1);
+  return rows[0];
 }
 
 export async function listLedgerEntries(userId: number) {

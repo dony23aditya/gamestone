@@ -16,6 +16,7 @@
     { "path": "/profile", "title": "Profil — Gamestone" },
     { "path": "/agent", "title": "Dashboard Agen/Loket — Gamestone" },
     { "path": "/admin", "title": "Admin Dashboard — Gamestone" },
+    { "path": "/admin/content", "title": "Konten Website — Admin Gamestone" },
     { "path": "/admin/products", "title": "Produk — Admin Gamestone" },
     { "path": "/admin/orders", "title": "Transaksi — Admin Gamestone" },
     { "path": "/admin/deposits", "title": "Finance & Deposit — Admin Gamestone" },

@@ -67,6 +67,20 @@ export const products = mysqlTable(
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = typeof products.$inferInsert;
 
+export const siteContent = mysqlTable(
+  "siteContent",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    contentKey: varchar("contentKey", { length: 80 }).notNull(),
+    value: text("value").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [uniqueIndex("site_content_key_unique").on(table.contentKey)],
+);
+
+export type SiteContent = typeof siteContent.$inferSelect;
+
 export const orders = mysqlTable(
   "orders",
   {
